@@ -151,6 +151,7 @@ export default {
                 const contentType = !index ? 'Videos' : index === 1 ? 'Shorts' : index === 2 ? 'Collections' : '';
                 if (contents[index]) tab.innerText = `${contents[index].length} ` + contentType;
                 if (!contents[index]?.length) tab.style.display = 'none'
+                if (contents[index]?.length) tab.style.display = 'inline'
             });
 
             if (author.videos.length) {
