@@ -21,12 +21,50 @@ const auths = document.getElementById("auths");
 const vids = document.getElementById("vids");
 const plists = document.getElementById("plists");
 
-function validYouTubeURL(url: string) {
-    return (
-        /^https?:\/\/(www\.)?(youtube|music\.youtube)\.com\/(watch\?v=|shorts\/|live\/|playlist\?list=)/.test(url) ||
-        /^https?:\/\/(www\.)?(youtube|music\.youtube)\.com\/watch\?.*&list=/.test(url) ||
-        /^https?:\/\/youtu\.be\//.test(url)
-    );
+function validYouTubeURL(url: string): boolean {
+    try {
+        const parsed = new URL(url);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+            return false;
+        }
+
+        const host = parsed.hostname.toLowerCase();
+
+        const isYouTube =
+            host === "youtube.com" ||
+            host.endsWith(".youtube.com") ||
+            host === "youtu.be";
+
+        if (!isYouTube) return false;
+
+        // Short links: youtu.be/VIDEO_ID
+        if (host === "youtu.be") {
+            return Boolean(parsed.pathname.slice(1));
+        }
+
+        // Standard video or playlist links
+        if (parsed.pathname === "/watch") {
+            return Boolean(
+                parsed.searchParams.get("v") ||
+                parsed.searchParams.get("list")
+            );
+        }
+
+        // Playlist-only links
+        if (parsed.pathname === "/playlist") {
+            return Boolean(parsed.searchParams.get("list"));
+        }
+
+        // Shorts and live videos
+        if (/^\/(shorts|live)\/[^/]+/.test(parsed.pathname)) {
+            return true;
+        }
+
+        return false;
+    } catch {
+        return false;
+    }
 }
 
 function extractContentId(url: string) {
